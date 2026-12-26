@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Algo Backtest Portfolio | TradingView & Python</title>
+  <style>
+    :root {
+      --bg: #0f141e;
+      --card: #161b26;
+      --border: #262e3d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #00e5ff;
+      --green: #00c853;
+      --yellow: #ffd54f;
+      --red: #ff5252;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header {
+      text-align: center;
+      padding: 24px 0 32px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 32px;
+    }
+    header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
+    header p { color: var(--muted); font-size: 0.98rem; }
+    .badge {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 229, 255, 0.12);
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .report-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .report-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .report-header h2 { font-size: 1.25rem; color: #fff; }
+    .meta { color: var(--muted); font-size: 0.88rem; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
+    .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+    .green { color: var(--green); }
+    .yellow { color: var(--yellow); }
+    .red { color: var(--red); }
+    .chart-img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: block;
+    }
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    footer {
+      text-align: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Algo Backtest Portfolio</h1>
+      <p>Quantitative Strategy Backtesting • Pine Script v6 &amp; Pure Python</p>
+      <span class="badge">Open for Custom TradingView / Python Backtests</span>
+    </header>
+
+    <!-- Report #1 -->
+    <section class="report-card">
+      <div class="report-header">
+        <h2>EMA (9/21) + RSI (14) Confluence — 1:5 RR</h2>
+        <span class="meta">NIFTY 50 (1m) • Dec 7 – Dec 11, 2026</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Total Trades</div>
+          <div class="stat-value">39</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Win Rate</div>
+          <div class="stat-value yellow">20.5%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Net PnL</div>
+          <div class="stat-value green">+₹8,195</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Max Drawdown</div>
+          <div class="stat-value red">-12.38%</div>
+        </div>
+      </div>
+
+      <img src="images/ema_rsi_x_card_v2.png" alt="EMA RSI 1:5 RR Backtest Equity Curve" class="chart-img" />
+
+      <p class="note">
+        Setup: 1.5x ATR Stop Loss, 1:5 Risk-to-Reward Target, non-repainting bar-close signals on 1-minute NIFTY 50 data. Raw backtest (excluding brokerage &amp; slippage).
+      </p>
+    </section>
+
+    <footer>
+      <p>Built with Python &amp; Pine Script v6 • Hosted on GitHub Pages</p>
+    </footer>
+  </div>
+</body>
+</html>
