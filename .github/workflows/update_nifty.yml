@@ -1,0 +1,31 @@
+name: Update NIFTY Chart Data
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'  # Proti 30 minute-e update hobe
+  workflow_dispatch:         # Manual run option
+
+permissions:
+  contents: write
+
+jobs:
+  update-nifty:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run NIFTY data script
+        run: python make_nifty_chart.py
+
+      - name: Commit & Push updated JSON
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add chart_data.json
+          git diff --staged --quiet || (git commit -m "Auto-update NIFTY chart data" && git push)
