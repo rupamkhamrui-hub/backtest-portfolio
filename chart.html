@@ -97,7 +97,12 @@
           line1.setData(d.ema9 || d.line1 || []);
           line2.setData(d.ema21 || d.line2 || []);
           candleSeries.setMarkers(d.markers || []);
-          chart.timeScale().fitContent();
+          const total = (d.candles || []).length;
+          if (total > 60) {
+            chart.timeScale().setVisibleLogicalRange({ from: total - 60, to: total + 3 });
+          } else {
+            chart.timeScale().fitContent();
+          }
           const count = (d.markers || []).length;
           statusEl.textContent = `${count} signals`;
         })
