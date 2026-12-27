@@ -2,7 +2,7 @@ name: Update NIFTY Chart Data
 
 on:
   schedule:
-    - cron: '*/30 * * * *'  # Proti 30 minute-e update hobe
+    - cron: '*/5 * * * *'  # Proti 30 minute-e update hobe
   workflow_dispatch:         # Manual run option
 
 permissions:
