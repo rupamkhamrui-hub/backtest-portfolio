@@ -3,116 +3,829 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Algo Backtest Portfolio | TradingView & Python</title>
+  <title>Algo Backtest Portfolio | Quant Trading Dashboard</title>
   <style>
     :root {
-      --bg: #0f141e;
-      --card: #161b26;
-      --border: #262e3d;
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-alt: #182032;
+      --border: #232d42;
+      --border-soft: #1c2436;
       --text: #e6edf3;
-      --muted: #8b949e;
+      --muted: #8b9bb4;
       --accent: #00e5ff;
-      --green: #00c853;
-      --yellow: #ffd54f;
+      --accent-soft: rgba(0, 229, 255, 0.12);
+      --green: #00e676;
+      --green-soft: rgba(0, 230, 118, 0.12);
+      --gold: #ffd54f;
+      --gold-soft: rgba(255, 213, 79, 0.12);
       --red: #ff5252;
+      --red-soft: rgba(255, 82, 82, 0.12);
+      --radius: 14px;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(0, 229, 255, 0.08), transparent 60%),
+        radial-gradient(700px 380px at 90% 0%, rgba(255, 213, 79, 0.06), transparent 60%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding: 24px 16px;
+      line-height: 1.55;
+      min-height: 100vh;
     }
-    .container { max-width: 960px; margin: 0 auto; }
-    header {
-      text-align: center;
-      padding: 24px 0 32px;
+
+    /* Sticky Top Navbar */
+    .topnav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      margin-bottom: 32px;
     }
-    header h1 { font-size: 1.8rem; color: #fff; margin-bottom: 8px; }
-    header p { color: var(--muted); font-size: 0.98rem; }
-    .badge {
-      display: inline-block;
-      margin-top: 12px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(0, 229, 255, 0.12);
-      color: var(--accent);
-      font-size: 0.85rem;
+    .topnav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.75);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      padding-bottom: 1px;
+    }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.84rem;
       font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
     }
-    .report-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-      margin-bottom: 24px;
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
     }
-    .report-header {
+    .nav-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(0, 229, 255, 0.28);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+
+    /* Hero Header */
+    .hero {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      margin-bottom: 14px;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
     }
-    .report-header h2 { font-size: 1.25rem; color: #fff; }
-    .meta { color: var(--muted); font-size: 0.88rem; }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      font-size: clamp(1.55rem, 3.2vw, 2.15rem);
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.4px;
+      line-height: 1.2;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 6px;
+      max-width: 600px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: #09101a;
+      border-color: var(--accent);
+    }
+    .btn-gold {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border-color: rgba(255, 213, 79, 0.35);
+    }
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: rgba(0, 229, 255, 0.35); }
+
+    /* Hero KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .kpi-card:hover {
+      border-color: rgba(0, 229, 255, 0.35);
+      transform: translateY(-2px);
+    }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--accent);
+      opacity: 0.85;
+    }
+    .kpi-card.kpi-green::before { background: var(--green); }
+    .kpi-card.kpi-gold::before { background: var(--gold); }
+    .kpi-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .kpi-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #fff;
+    }
+    .kpi-value {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin: 6px 0 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-header h2 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #fff;
+    }
+    .card-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tab-btn:hover { color: #fff; }
+    .tab-btn.active {
+      background: var(--surface-alt);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(0, 229, 255, 0.25);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; animation: fadeIn 0.18s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      background: rgba(11, 15, 23, 0.45);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      min-width: 520px;
+    }
+    thead th {
+      background: rgba(24, 32, 50, 0.85);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border-soft);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.025); }
+    th.left, td.left { text-align: left; }
+    td.name { font-weight: 600; color: #fff; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .pill-green { background: var(--green-soft); color: var(--green); }
+    .pill-gold { background: var(--gold-soft); color: var(--gold); }
+    .pill-red { background: var(--red-soft); color: var(--red); }
+
+    .panel-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .panel-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .panel-footer a:hover { text-decoration: underline; }
+
+    /* Report Stats */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      grid-template-columns: repeat(4, 1fr);
       gap: 12px;
-      margin: 16px 0;
+      margin-bottom: 16px;
     }
     .stat-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.55);
+      border: 1px solid var(--border-soft);
       border-radius: 10px;
-      padding: 12px;
+      padding: 12px 14px;
       text-align: center;
     }
-    .stat-label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; }
-    .stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
-    .green { color: var(--green); }
-    .yellow { color: var(--yellow); }
-    .red { color: var(--red); }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+    }
     .chart-img {
       width: 100%;
       border-radius: 10px;
       border: 1px solid var(--border);
-      margin-top: 8px;
       display: block;
+      background: #0b0f17;
     }
     .note {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       margin-top: 12px;
     }
-    footer {
-      text-align: center;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.88rem;
+
+    /* Quick Chart Cards */
+    .nav-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
     }
-    footer a { color: var(--accent); text-decoration: none; }
+    .nav-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      text-decoration: none;
+      color: var(--text);
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+    .nav-card:hover {
+      border-color: rgba(0, 229, 255, 0.4);
+      background: var(--surface-alt);
+      transform: translateY(-2px);
+    }
+    .nav-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: #fff;
+    }
+    .nav-card-arrow { color: var(--accent); font-size: 1rem; }
+    .nav-card-desc { font-size: 0.82rem; color: var(--muted); }
+
+    /* Colors */
+    .green { color: var(--green); }
+    .gold { color: var(--gold); }
+    .red { color: var(--red); }
+    .accent { color: var(--accent); }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-cards { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .topnav-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 12px;
+      }
+      .nav-links { width: 100%; }
+      .container { padding: 20px 12px 32px; }
+      .kpi-grid { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+      .tabs { width: 100%; }
+      .tab-btn { flex: 1; text-align: center; padding: 7px 8px; font-size: 0.78rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>Algo Backtest Portfolio</h1>
-      <p>Quantitative Strategy Backtesting • Pine Script v6 &amp; Pure Python</p>
-      <span class="badge">Open for Custom TradingView / Python Backtests</span>
-    </header>
+  <nav class="topnav" aria-label="Primary navigation">
+    <div class="topnav-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Algo Quant Dashboard</span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link active" href="index.html" aria-current="page">Home</a>
+        <a class="nav-link" href="chart.html">NIFTY Live</a>
+        <a class="nav-link" href="gold_chart.html">Gold Live</a>
+        <a class="nav-link" href="pattern_chart.html">Pattern Finder</a>
+      </div>
+    </div>
+  </nav>
 
-    <!-- Report #1 -->
-    <section class="report-card">
-      <div class="report-header">
-        <h2>EMA (9/21) + RSI (14) Confluence — 1:5 RR</h2>
-        <span class="meta">NIFTY 50 (1m) • Dec 7 – Dec 11, 2026</span>
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <span class="hero-pill">Pine Script v6 &bull; Pure Python Backtests</span>
+        <h1>Algo Backtest Portfolio</h1>
+        <p>Non-repainting quantitative strategy research, pattern statistics, and interactive live-signal charts across NIFTY 50 and Gold (GC=F).</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="chart.html">NIFTY Live Chart</a>
+        <a class="btn btn-gold" href="gold_chart.html">Gold Live Chart</a>
+        <a class="btn btn-ghost" href="pattern_chart.html">Pattern Finder</a>
+      </div>
+    </section>
+
+    <!-- Hero KPI Summary Cards -->
+    <section class="kpi-grid" aria-label="Top strategy highlights">
+      <div class="kpi-card kpi-green">
+        <div class="kpi-tag">Top 5-Day Strategy</div>
+        <div class="kpi-title">EMA (9/21) + RSI (14)</div>
+        <div class="kpi-value green">+211.30 pts</div>
+        <div class="kpi-sub">NIFTY 50 (5m) &bull; 50.0% WR &bull; 8 trades</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-tag">Top NIFTY Pattern</div>
+        <div class="kpi-title">NIFTY Bull Flag</div>
+        <div class="kpi-value accent">+8.54R</div>
+        <div class="kpi-sub">15m &bull; 64.3% WR &bull; 1.93 PF &bull; +711.71 pts</div>
+      </div>
+
+      <div class="kpi-card kpi-gold">
+        <div class="kpi-tag">Top Gold Pattern</div>
+        <div class="kpi-title">Gold Rising Wedge</div>
+        <div class="kpi-value gold">75.0% WR</div>
+        <div class="kpi-sub">GC=F &bull; +5.44R &bull; 2.03 PF &bull; +157.40 pts</div>
+      </div>
+
+      <div class="kpi-card kpi-green">
+        <div class="kpi-tag">1m Confluence Test</div>
+        <div class="kpi-title">EMA+RSI &bull; 1:5 RR</div>
+        <div class="kpi-value green">+₹8,195</div>
+        <div class="kpi-sub">39 trades &bull; 20.5% WR &bull; -12.38% DD</div>
+      </div>
+    </section>
+
+    <!-- Tabbed Backtest Comparison Tables -->
+    <section class="card" id="pattern-backtest">
+      <div class="card-header">
+        <div>
+          <h2>Backtest Strategy &amp; Pattern Comparison</h2>
+          <div class="card-meta">Switch tabs to inspect 5-day NIFTY signals, NIFTY 15m patterns, and Gold (GC=F) patterns.</div>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Backtest result tabs">
+          <button class="tab-btn active" role="tab" id="tab-nifty5d" aria-selected="true" aria-controls="panel-nifty5d" data-tab="nifty5d">NIFTY 5-Day</button>
+          <button class="tab-btn" role="tab" id="tab-niftypat" aria-selected="false" aria-controls="panel-niftypat" data-tab="niftypat">NIFTY Patterns</button>
+          <button class="tab-btn" role="tab" id="tab-goldpat" aria-selected="false" aria-controls="panel-goldpat" data-tab="goldpat">Gold Patterns</button>
+        </div>
+      </div>
+
+      <!-- Tab 1: NIFTY 5-Day -->
+      <div class="tab-panel active" id="panel-nifty5d" role="tabpanel" aria-labelledby="tab-nifty5d">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Strategy</th>
+                <th>Trades</th>
+                <th>Win %</th>
+                <th>Net Pts</th>
+                <th>Max DD</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left name">EMA (9/21) + RSI (14)</td>
+                <td>8</td>
+                <td><span class="pill pill-green">50.0%</span></td>
+                <td class="green" style="font-weight:700;">+211.30</td>
+                <td>39.65</td>
+              </tr>
+              <tr>
+                <td class="left name">CPR + VWAP Breakout</td>
+                <td>3</td>
+                <td><span class="pill pill-red">33.3%</span></td>
+                <td class="red">-89.40</td>
+                <td>131.20</td>
+              </tr>
+              <tr>
+                <td class="left name">Bayesian Trend Indicator</td>
+                <td>7</td>
+                <td><span class="pill pill-red">28.6%</span></td>
+                <td class="red">-135.05</td>
+                <td>202.55</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-footer">
+          <span>Signal-to-signal reversal test on last 5 days Yahoo Finance 5m data (no SL/TP applied).</span>
+          <a href="chart.html">Inspect signals on NIFTY Live Chart &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Tab 2: NIFTY Patterns -->
+      <div class="tab-panel" id="panel-niftypat" role="tabpanel" aria-labelledby="tab-niftypat">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Pattern</th>
+                <th>Trades</th>
+                <th>Win %</th>
+                <th>Total R</th>
+                <th>PF</th>
+                <th>Net Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left name">Bull Flag</td>
+                <td>28</td>
+                <td><span class="pill pill-green">64.3%</span></td>
+                <td class="green" style="font-weight:700;">+8.54R</td>
+                <td>1.93</td>
+                <td class="green">+711.71</td>
+              </tr>
+              <tr>
+                <td class="left name">Ascending Triangle</td>
+                <td>18</td>
+                <td><span class="pill pill-green">83.3%</span></td>
+                <td class="green" style="font-weight:700;">+3.70R</td>
+                <td>2.54</td>
+                <td class="green">+995.65</td>
+              </tr>
+              <tr>
+                <td class="left name">Falling Wedge</td>
+                <td>8</td>
+                <td><span class="pill pill-green">62.5%</span></td>
+                <td class="green" style="font-weight:700;">+1.49R</td>
+                <td>1.84</td>
+                <td class="green">+105.83</td>
+              </tr>
+              <tr>
+                <td class="left name">Inv Head Shoulders</td>
+                <td>2</td>
+                <td><span class="pill pill-green">100.0%</span></td>
+                <td class="green" style="font-weight:700;">+1.18R</td>
+                <td>9.99</td>
+                <td class="green">+190.01</td>
+              </tr>
+              <tr>
+                <td class="left name">Descending Triangle</td>
+                <td>14</td>
+                <td><span class="pill pill-gold">57.1%</span></td>
+                <td class="green" style="font-weight:700;">+1.09R</td>
+                <td>1.35</td>
+                <td class="green">+153.08</td>
+              </tr>
+              <tr>
+                <td class="left name">Rising Wedge</td>
+                <td>10</td>
+                <td><span class="pill pill-green">60.0%</span></td>
+                <td class="green" style="font-weight:700;">+0.93R</td>
+                <td>1.36</td>
+                <td class="red">-31.19</td>
+              </tr>
+              <tr>
+                <td class="left name">Double Bottom</td>
+                <td>9</td>
+                <td><span class="pill pill-gold">55.6%</span></td>
+                <td class="red" style="font-weight:700;">-0.21R</td>
+                <td>0.93</td>
+                <td class="red">-23.99</td>
+              </tr>
+              <tr>
+                <td class="left name">Head Shoulders</td>
+                <td>9</td>
+                <td><span class="pill pill-red">44.4%</span></td>
+                <td class="red" style="font-weight:700;">-1.41R</td>
+                <td>0.62</td>
+                <td class="red">-386.16</td>
+              </tr>
+              <tr>
+                <td class="left name">Double Top</td>
+                <td>7</td>
+                <td><span class="pill pill-red">42.9%</span></td>
+                <td class="red" style="font-weight:700;">-1.86R</td>
+                <td>0.41</td>
+                <td class="red">-192.90</td>
+              </tr>
+              <tr>
+                <td class="left name">Bear Flag</td>
+                <td>22</td>
+                <td><span class="pill pill-red">31.8%</span></td>
+                <td class="red" style="font-weight:700;">-6.34R</td>
+                <td>0.54</td>
+                <td class="red">-967.35</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-footer">
+          <span>NIFTY 50 (15m) Pattern Finder backtest ranked by Total R.</span>
+          <a href="pattern_chart.html">Open Interactive Pattern Finder &rarr;</a>
+        </div>
+      </div>
+
+      <!-- Tab 3: Gold Patterns -->
+      <div class="tab-panel" id="panel-goldpat" role="tabpanel" aria-labelledby="tab-goldpat">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="left">Pattern</th>
+                <th>Trades</th>
+                <th>Win %</th>
+                <th>Total R</th>
+                <th>PF</th>
+                <th>Net Pts</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="left name">Rising Wedge</td>
+                <td>24</td>
+                <td><span class="pill pill-green">75.0%</span></td>
+                <td class="green" style="font-weight:700;">+5.44R</td>
+                <td>2.03</td>
+                <td class="green">+157.40</td>
+              </tr>
+              <tr>
+                <td class="left name">Descending Triangle</td>
+                <td>31</td>
+                <td><span class="pill pill-green">64.5%</span></td>
+                <td class="green" style="font-weight:700;">+2.33R</td>
+                <td>1.26</td>
+                <td class="red">-114.39</td>
+              </tr>
+              <tr>
+                <td class="left name">Bull Flag</td>
+                <td>39</td>
+                <td><span class="pill pill-gold">56.4%</span></td>
+                <td class="green" style="font-weight:700;">+2.25R</td>
+                <td>1.16</td>
+                <td class="green">+46.27</td>
+              </tr>
+              <tr>
+                <td class="left name">Bear Flag</td>
+                <td>69</td>
+                <td><span class="pill pill-gold">55.1%</span></td>
+                <td class="green" style="font-weight:700;">+2.08R</td>
+                <td>1.08</td>
+                <td class="red">-10.74</td>
+              </tr>
+              <tr>
+                <td class="left name">Head Shoulders</td>
+                <td>18</td>
+                <td><span class="pill pill-green">61.1%</span></td>
+                <td class="green" style="font-weight:700;">+1.52R</td>
+                <td>1.42</td>
+                <td class="green">+66.77</td>
+              </tr>
+              <tr>
+                <td class="left name">Double Top</td>
+                <td>36</td>
+                <td><span class="pill pill-green">63.9%</span></td>
+                <td class="green" style="font-weight:700;">+1.29R</td>
+                <td>1.12</td>
+                <td class="red">-40.68</td>
+              </tr>
+              <tr>
+                <td class="left name">Inv Head Shoulders</td>
+                <td>14</td>
+                <td><span class="pill pill-gold">57.1%</span></td>
+                <td class="red" style="font-weight:700;">-0.72R</td>
+                <td>0.85</td>
+                <td class="red">-34.43</td>
+              </tr>
+              <tr>
+                <td class="left name">Falling Wedge</td>
+                <td>23</td>
+                <td><span class="pill pill-gold">56.5%</span></td>
+                <td class="red" style="font-weight:700;">-1.75R</td>
+                <td>0.81</td>
+                <td class="red">-65.60</td>
+              </tr>
+              <tr>
+                <td class="left name">Double Bottom</td>
+                <td>25</td>
+                <td><span class="pill pill-gold">52.0%</span></td>
+                <td class="red" style="font-weight:700;">-4.47R</td>
+                <td>0.55</td>
+                <td class="red">-133.16</td>
+              </tr>
+              <tr>
+                <td class="left name">Ascending Triangle</td>
+                <td>19</td>
+                <td><span class="pill pill-red">31.6%</span></td>
+                <td class="red" style="font-weight:700;">-5.38R</td>
+                <td>0.42</td>
+                <td class="red">-117.28</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel-footer">
+          <span>Gold (GC=F, 15m) Pattern Finder backtest ranked by Total R.</span>
+          <a href="pattern_chart.html">Open Interactive Pattern Finder &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Backtest Report Card -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2>EMA (9/21) + RSI (14) Confluence — 1:5 RR</h2>
+          <div class="card-meta">NIFTY 50 (1m) &bull; Dec 7 – Dec 11, 2026</div>
+        </div>
+        <span class="hero-pill" style="margin-bottom:0;">Featured Report</span>
       </div>
 
       <div class="stats-grid">
@@ -122,7 +835,7 @@
         </div>
         <div class="stat-box">
           <div class="stat-label">Win Rate</div>
-          <div class="stat-value yellow">20.5%</div>
+          <div class="stat-value gold">20.5%</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Net PnL</div>
@@ -141,263 +854,70 @@
       </p>
     </section>
 
+    <!-- Interactive Chart Launchers -->
+    <section class="nav-cards" aria-label="Interactive charts">
+      <a class="nav-card" href="chart.html">
+        <div class="nav-card-top">
+          <span>NIFTY 50 Live Chart</span>
+          <span class="nav-card-arrow">&rarr;</span>
+        </div>
+        <div class="nav-card-desc">Switch between EMA+RSI, Pattern Finder, CPR+VWAP, Bayesian, Checklist Edge 2.0, and OPT 2 on 5m candles.</div>
+      </a>
+      <a class="nav-card" href="gold_chart.html">
+        <div class="nav-card-top">
+          <span style="color:var(--gold);">Gold (GC=F) Live Chart</span>
+          <span class="nav-card-arrow">&rarr;</span>
+        </div>
+        <div class="nav-card-desc">Interactive 5m XAU/GC=F chart with EMA (9/21) overlays and RSI (14) entry markers.</div>
+      </a>
+      <a class="nav-card" href="pattern_chart.html">
+        <div class="nav-card-top">
+          <span>Pattern Finder (15m)</span>
+          <span class="nav-card-arrow">&rarr;</span>
+        </div>
+        <div class="nav-card-desc">Explore detected NIFTY 50 and Gold chart patterns directly on interactive candlesticks.</div>
+      </a>
+    </section>
+
     <footer>
-      <p>Built with Python &amp; Pine Script v6 • Hosted on GitHub Pages</p>
+      <span>Built with Python &amp; Pine Script v6 &bull; Hosted on GitHub Pages</span>
+      <span>Historical backtests are for research only — not investment advice.</span>
     </footer>
-  </div>
+  </main>
 
-<div style="text-align:center; margin: 28px 0;">
-  <a href="chart.html" style="display:inline-block; padding:12px 24px; background:#00e5ff; color:#0f141e; font-weight:700; text-decoration:none; border-radius:8px; font-family:sans-serif; font-size:15px;">
-    📈 Open Interactive Chart
-  </a>
-</div>
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll('.tab-btn'));
+      const panels = Array.from(document.querySelectorAll('.tab-panel'));
 
+      function activateTab(key) {
+        buttons.forEach(btn => {
+          const isMatch = btn.dataset.tab === key;
+          btn.classList.toggle('active', isMatch);
+          btn.setAttribute('aria-selected', String(isMatch));
+        });
+        panels.forEach(panel => {
+          panel.classList.toggle('active', panel.id === 'panel-' + key);
+        });
+      }
 
-<div style="text-align:center; margin: 14px 0 28px 0;">
-  <a href="gold_chart.html" style="display:inline-block; padding:12px 24px; background:#ffd54f; color:#0f141e; font-weight:700; text-decoration:none; border-radius:8px; font-family:sans-serif; font-size:15px;">
-    🥇 Open Gold (XAU) Interactive Chart
-  </a>
-</div>
-
-
-<div style="max-width:720px; margin:24px auto; padding:16px; background:#161b26; border:1px solid #262e3d; border-radius:10px; font-family:sans-serif; color:#e6edf3;">
-  <h3 style="margin:0 0 12px 0; color:#00e5ff; font-size:16px; text-align:center;">📊 NIFTY 50 (5m) — 5-Day Strategy Comparison</h3>
-  <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:right;">
-    <thead>
-      <tr style="border-bottom:1px solid #262e3d; color:#8b949e;">
-        <th style="text-align:left; padding:8px 4px;">Strategy</th>
-        <th style="padding:8px 4px;">Trades</th>
-        <th style="padding:8px 4px;">Win %</th>
-        <th style="padding:8px 4px;">Net Pts</th>
-        <th style="padding:8px 4px;">Max DD</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:8px 4px; font-weight:600;">EMA (9/21) + RSI (14)</td>
-        <td style="padding:8px 4px;">8</td>
-        <td style="padding:8px 4px; color:#00e676;">50.0%</td>
-        <td style="padding:8px 4px; color:#00e676; font-weight:700;">+211.30</td>
-        <td style="padding:8px 4px;">39.65</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:8px 4px;">CPR + VWAP Breakout</td>
-        <td style="padding:8px 4px;">3</td>
-        <td style="padding:8px 4px;">33.3%</td>
-        <td style="padding:8px 4px; color:#ff5252;">-89.40</td>
-        <td style="padding:8px 4px;">131.20</td>
-      </tr>
-      <tr>
-        <td style="text-align:left; padding:8px 4px;">Bayesian Trend Indicator</td>
-        <td style="padding:8px 4px;">7</td>
-        <td style="padding:8px 4px;">28.6%</td>
-        <td style="padding:8px 4px; color:#ff5252;">-135.05</td>
-        <td style="padding:8px 4px;">202.55</td>
-      </tr>
-    </tbody>
-  </table>
-  <p style="margin:10px 0 0 0; font-size:11px; color:#8b949e; text-align:center;">Signal-to-signal reversal test on last 5 days Yahoo Finance 5m data (no SL/TP applied).</p>
-</div>
-
-
-<div id="pattern-backtest" style="max-width:760px; margin:24px auto; padding:16px; background:#161b26; border:1px solid #262e3d; border-radius:10px; font-family:sans-serif; color:#e6edf3;">
-  <h3 style="margin:0 0 10px 0; color:#00e5ff; font-size:17px; text-align:center;">📐 Pattern Finder Strategy — Backtest Results</h3>
-  <div style="text-align:center; margin:12px 0 4px 0;"><a href="pattern_chart.html" style="display:inline-block; padding:10px 18px; background:#00e5ff; color:#0f141e; font-weight:700; text-decoration:none; border-radius:6px; font-size:13.5px;">📈 Open Interactive Pattern Chart (NIFTY &amp; Gold)</a></div>
-
-  <h4 style="margin:12px 0 6px 0; color:#ffd54f; font-size:14px;">NIFTY 50 Patterns</h4>
-  <div style="overflow-x:auto;">
-    <table style="width:100%; border-collapse:collapse; font-size:12.5px; text-align:right; margin-bottom:18px;">
-      <thead>
-        <tr style="border-bottom:1px solid #262e3d; color:#8b949e;">
-          <th style="text-align:left; padding:7px 4px;">Pattern</th>
-          <th style="padding:7px 4px;">Trades</th>
-          <th style="padding:7px 4px;">Win %</th>
-          <th style="padding:7px 4px;">Total R</th>
-          <th style="padding:7px 4px;">PF</th>
-          <th style="padding:7px 4px;">Net Pts</th>
-        </tr>
-      </thead>
-      <tbody>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Bull Flag</td>
-        <td style="padding:7px 4px;">28</td>
-        <td style="padding:7px 4px; color:#00e676;">64.3%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+8.54R</td>
-        <td style="padding:7px 4px;">1.93</td>
-        <td style="padding:7px 4px; color:#00e676;">+711.71</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Ascending Triangle</td>
-        <td style="padding:7px 4px;">18</td>
-        <td style="padding:7px 4px; color:#00e676;">83.3%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+3.70R</td>
-        <td style="padding:7px 4px;">2.54</td>
-        <td style="padding:7px 4px; color:#00e676;">+995.65</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Falling Wedge</td>
-        <td style="padding:7px 4px;">8</td>
-        <td style="padding:7px 4px; color:#00e676;">62.5%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+1.49R</td>
-        <td style="padding:7px 4px;">1.84</td>
-        <td style="padding:7px 4px; color:#00e676;">+105.83</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Inv Head Shoulders</td>
-        <td style="padding:7px 4px;">2</td>
-        <td style="padding:7px 4px; color:#00e676;">100.0%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+1.18R</td>
-        <td style="padding:7px 4px;">9.99</td>
-        <td style="padding:7px 4px; color:#00e676;">+190.01</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Descending Triangle</td>
-        <td style="padding:7px 4px;">14</td>
-        <td style="padding:7px 4px; color:#ffd54f;">57.1%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+1.09R</td>
-        <td style="padding:7px 4px;">1.35</td>
-        <td style="padding:7px 4px; color:#00e676;">+153.08</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Rising Wedge</td>
-        <td style="padding:7px 4px;">10</td>
-        <td style="padding:7px 4px; color:#00e676;">60.0%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+0.93R</td>
-        <td style="padding:7px 4px;">1.36</td>
-        <td style="padding:7px 4px; color:#ff5252;">-31.19</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Double Bottom</td>
-        <td style="padding:7px 4px;">9</td>
-        <td style="padding:7px 4px; color:#ffd54f;">55.6%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-0.21R</td>
-        <td style="padding:7px 4px;">0.93</td>
-        <td style="padding:7px 4px; color:#ff5252;">-23.99</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Head Shoulders</td>
-        <td style="padding:7px 4px;">9</td>
-        <td style="padding:7px 4px; color:#ff5252;">44.4%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-1.41R</td>
-        <td style="padding:7px 4px;">0.62</td>
-        <td style="padding:7px 4px; color:#ff5252;">-386.16</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Double Top</td>
-        <td style="padding:7px 4px;">7</td>
-        <td style="padding:7px 4px; color:#ff5252;">42.9%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-1.86R</td>
-        <td style="padding:7px 4px;">0.41</td>
-        <td style="padding:7px 4px; color:#ff5252;">-192.90</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Bear Flag</td>
-        <td style="padding:7px 4px;">22</td>
-        <td style="padding:7px 4px; color:#ff5252;">31.8%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-6.34R</td>
-        <td style="padding:7px 4px;">0.54</td>
-        <td style="padding:7px 4px; color:#ff5252;">-967.35</td>
-      </tr></tbody>
-    </table>
-  </div>
-
-  <h4 style="margin:12px 0 6px 0; color:#ffd54f; font-size:14px;">Gold (GC=F) Patterns</h4>
-  <div style="overflow-x:auto;">
-    <table style="width:100%; border-collapse:collapse; font-size:12.5px; text-align:right;">
-      <thead>
-        <tr style="border-bottom:1px solid #262e3d; color:#8b949e;">
-          <th style="text-align:left; padding:7px 4px;">Pattern</th>
-          <th style="padding:7px 4px;">Trades</th>
-          <th style="padding:7px 4px;">Win %</th>
-          <th style="padding:7px 4px;">Total R</th>
-          <th style="padding:7px 4px;">PF</th>
-          <th style="padding:7px 4px;">Net Pts</th>
-        </tr>
-      </thead>
-      <tbody>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Rising Wedge</td>
-        <td style="padding:7px 4px;">24</td>
-        <td style="padding:7px 4px; color:#00e676;">75.0%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+5.44R</td>
-        <td style="padding:7px 4px;">2.03</td>
-        <td style="padding:7px 4px; color:#00e676;">+157.40</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Descending Triangle</td>
-        <td style="padding:7px 4px;">31</td>
-        <td style="padding:7px 4px; color:#00e676;">64.5%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+2.33R</td>
-        <td style="padding:7px 4px;">1.26</td>
-        <td style="padding:7px 4px; color:#ff5252;">-114.39</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Bull Flag</td>
-        <td style="padding:7px 4px;">39</td>
-        <td style="padding:7px 4px; color:#ffd54f;">56.4%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+2.25R</td>
-        <td style="padding:7px 4px;">1.16</td>
-        <td style="padding:7px 4px; color:#00e676;">+46.27</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Bear Flag</td>
-        <td style="padding:7px 4px;">69</td>
-        <td style="padding:7px 4px; color:#ffd54f;">55.1%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+2.08R</td>
-        <td style="padding:7px 4px;">1.08</td>
-        <td style="padding:7px 4px; color:#ff5252;">-10.74</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Head Shoulders</td>
-        <td style="padding:7px 4px;">18</td>
-        <td style="padding:7px 4px; color:#00e676;">61.1%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+1.52R</td>
-        <td style="padding:7px 4px;">1.42</td>
-        <td style="padding:7px 4px; color:#00e676;">+66.77</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Double Top</td>
-        <td style="padding:7px 4px;">36</td>
-        <td style="padding:7px 4px; color:#00e676;">63.9%</td>
-        <td style="padding:7px 4px; color:#00e676; font-weight:600;">+1.29R</td>
-        <td style="padding:7px 4px;">1.12</td>
-        <td style="padding:7px 4px; color:#ff5252;">-40.68</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Inv Head Shoulders</td>
-        <td style="padding:7px 4px;">14</td>
-        <td style="padding:7px 4px; color:#ffd54f;">57.1%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-0.72R</td>
-        <td style="padding:7px 4px;">0.85</td>
-        <td style="padding:7px 4px; color:#ff5252;">-34.43</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Falling Wedge</td>
-        <td style="padding:7px 4px;">23</td>
-        <td style="padding:7px 4px; color:#ffd54f;">56.5%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-1.75R</td>
-        <td style="padding:7px 4px;">0.81</td>
-        <td style="padding:7px 4px; color:#ff5252;">-65.60</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Double Bottom</td>
-        <td style="padding:7px 4px;">25</td>
-        <td style="padding:7px 4px; color:#ffd54f;">52.0%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-4.47R</td>
-        <td style="padding:7px 4px;">0.55</td>
-        <td style="padding:7px 4px; color:#ff5252;">-133.16</td>
-      </tr>
-      <tr style="border-bottom:1px solid #1e2430;">
-        <td style="text-align:left; padding:7px 4px; font-weight:600;">Ascending Triangle</td>
-        <td style="padding:7px 4px;">19</td>
-        <td style="padding:7px 4px; color:#ff5252;">31.6%</td>
-        <td style="padding:7px 4px; color:#ff5252; font-weight:600;">-5.38R</td>
-        <td style="padding:7px 4px;">0.42</td>
-        <td style="padding:7px 4px; color:#ff5252;">-117.28</td>
-      </tr></tbody>
-    </table>
-  </div>
-</div>
-
+      buttons.forEach((btn, idx) => {
+        btn.addEventListener('click', () => activateTab(btn.dataset.tab));
+        btn.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            const next = buttons[(idx + 1) % buttons.length];
+            next.focus();
+            activateTab(next.dataset.tab);
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            const prev = buttons[(idx - 1 + buttons.length) % buttons.length];
+            prev.focus();
+            activateTab(prev.dataset.tab);
+          }
+        });
+      });
+    })();
+  </script>
 </body>
 </html>
